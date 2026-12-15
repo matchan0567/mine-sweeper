@@ -1,4 +1,12 @@
 #include "misw.h"
+#include <time.h>
+
+static void	free_map(int **map, int rows)
+{
+	for (int i = 0; i < rows; i++)
+		free(map[i]);
+	free(map);
+}
 
 int	**map(void)
 {
@@ -6,18 +14,22 @@ int	**map(void)
 	int	bomx;
 	int	bomy;
 
-	bomb == malloc(sizeof(int *) * MAP_SIZE);
+	bomb = malloc(sizeof(int *) * MAP_SIZE);
 	if (!bomb)
-		return (0);
+		return (NULL);
 	for (int i = 0; i < MAP_SIZE; i++)
 	{
-		for (int j = 0; j < MAP_SIZE; j++)
+		bomb[i] = malloc(sizeof(int) * MAP_SIZE);
+		if (!bomb[i])
 		{
-			bomb[i][j] = '0';
+			free_map(bomb, i);
+			return (NULL);
 		}
+		for (int j = 0; j < MAP_SIZE; j++)
+			bomb[i][j] = 0;
 	}
-	bomx = rand() % (MAP_SIZE - 1) - 0;
-	bomy = rand() % (MAP_SIZE - 1) - 0;
+	bomx = rand() % MAP_SIZE;
+	bomy = rand() % MAP_SIZE;
 	bomb[bomx][bomy] = BOMB;
 	return (bomb);
 }
@@ -25,28 +37,30 @@ int	**map(void)
 int	**near_bomb_count(int **bomb)
 {
 	int	count;
+	int	ni;
+	int	nj;
 
-	count = 0;
+	if (!bomb)
+		return (NULL);
 	for (int i = 0; i < MAP_SIZE; i++)
 	{
-		for (int j = 0; j < MAP_SIZE; i++)
+		for (int j = 0; j < MAP_SIZE; j++)
 		{
-			if (bomb[i][j - 1] && bomb[i][j - 1] == BOMB)
-				count++;
-			if (bomb[i][j + 1] && bomb[i][j + 1] == BOMB)
-				count++;
-			if (bomb[i - 1][j] && bomb[i - 1][j] == BOMB)
-				count++;
-			if (bomb[i + 1][j] && bomb[i + 1][j] == BOMB)
-				count++;
-			if (bomb[i + 1][j + 1] && bomb[i + 1][j + 1] == BOMB)
-				count++;
-			if (bomb[i - 1][j + 1] && bomb[i - 1][j + 1] == BOMB)
-				count++;
-			if (bomb[i + 1][j - 1] && bomb[i + 1][j - 1] == BOMB)
-				count++;
-			if (bomb[i - 1][j - 1] && bomb[i - 1][j - 1] == BOMB)
-				count++;
+			if (bomb[i][j] == BOMB)
+				continue ;
+			count = 0;
+			for (int di = -1; di <= 1; di++)
+			{
+				for (int dj = -1; dj <= 1; dj++)
+				{
+					ni = i + di;
+					nj = j + dj;
+					if (ni < 0 || ni >= MAP_SIZE || nj < 0 || nj >= MAP_SIZE)
+						continue ;
+					if (bomb[ni][nj] == BOMB)
+						count++;
+				}
+			}
 			bomb[i][j] = count;
 		}
 	}
@@ -55,10 +69,23 @@ int	**near_bomb_count(int **bomb)
 
 int	main(void)
 {
-	int **MAP = near_bomb_count(map());
+	int **MAP;
+
+	srand(time(NULL));
+	MAP = near_bomb_count(map());
+	if (!MAP)
+		return (1);
 	for (int i = 0; i < MAP_SIZE; i++)
 	{
-		printf("%ls/n", MAP[i]);
+		for (int j = 0; j < MAP_SIZE; j++)
+		{
+			if (MAP[i][j] == BOMB)
+				printf("* ");
+			else
+				printf("%d ", MAP[i][j]);
+		}
+		printf("\n");
 	}
+	free_map(MAP, MAP_SIZE);
 	return (0);
 }
