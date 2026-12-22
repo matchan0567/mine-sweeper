@@ -31,10 +31,10 @@ int	**map(void)
 	bomx = rand() % MAP_SIZE;
 	bomy = rand() % MAP_SIZE;
 	bomb[bomx][bomy] = BOMB;
-	return (bomb);
+	return (near_bomb_count(bomb));
 }
 
-int	**near_bomb_count(int **bomb)
+static int	**near_bomb_count(int **bomb)
 {
 	int	count;
 	int	ni;
@@ -67,25 +67,25 @@ int	**near_bomb_count(int **bomb)
 	return (bomb);
 }
 
-int	main(void)
-{
-	int **MAP;
+// int	main(void)
+// {
+// 	int **MAP;
 
-	srand(time(NULL));
-	MAP = near_bomb_count(map());
-	if (!MAP)
-		return (1);
-	for (int i = 0; i < MAP_SIZE; i++)
-	{
-		for (int j = 0; j < MAP_SIZE; j++)
-		{
-			if (MAP[i][j] == BOMB)
-				printf("* ");
-			else
-				printf("%d ", MAP[i][j]);
-		}
-		printf("\n");
-	}
-	free_map(MAP, MAP_SIZE);
-	return (0);
-}
+// 	srand(time(NULL));
+// 	MAP = near_bomb_count(map());
+// 	if (!MAP)
+// 		return (1);
+// 	for (int i = 0; i < MAP_SIZE; i++)
+// 	{
+// 		for (int j = 0; j < MAP_SIZE; j++)
+// 		{
+// 			if (MAP[i][j] == BOMB)
+// 				printf("* ");
+// 			else
+// 				printf("%d ", MAP[i][j]);
+// 		}
+// 		printf("\n");
+// 	}
+// 	free_map(MAP, MAP_SIZE);
+// 	return (0);
+// }
